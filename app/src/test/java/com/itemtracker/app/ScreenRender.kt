@@ -77,9 +77,12 @@ class ScreenRender {
         rule.waitForIdle()
     }
     private fun save(name: String, dialog: Boolean = false) {
-        val node = if (dialog) rule.onNode(isDialog()) else rule.onRoot()
+        val view = if (dialog) requireNotNull(org.robolectric.shadows.ShadowDialog.getLatestDialog()?.window).decorView
+        else rule.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        rule.runOnUiThread { view.draw(Canvas(bitmap)) }
         File("../shots").mkdirs()
-        File("../shots/$name.png").outputStream().use { node.captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File("../shots/$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     @Test fun home() { show { HomeScreen(it, {}, {}) }; save("home") }
