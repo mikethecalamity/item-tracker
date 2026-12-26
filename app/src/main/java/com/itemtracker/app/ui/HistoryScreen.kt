@@ -317,14 +317,14 @@ private fun CurrentUseCard(item: Item, settings: Settings, onCancelCurrent: () -
 @Composable
 private fun SupplyCard(item: Item, onDeliveryArrived: () -> Unit) {
     val perUnit = Calc.averageDaysPerUnit(item)
-    val usualSize = item.sizeAmount?.let { amount -> " of " + Calc.sizeLabel(amount, item.sizeUnit) }.orEmpty()
-    Section("Supply") {
+    val usualSize = item.sizeAmount?.let { amount -> " (${Calc.sizeLabel(amount, item.sizeUnit)})" }.orEmpty()
+    Section("How long it lasts") {
         LabeledValue(
-            "One unit$usualSize lasts",
+            "One unit$usualSize",
             perUnit?.let { days -> "${Calc.roundedLabel(days)} (%.1f days)".format(days) } ?: "—",
         )
         if (item.quantity > 1) {
-            LabeledValue("An order of ${item.quantity} lasts", Calc.averageLabel(item))
+            LabeledValue("An order of ${item.quantity}", Calc.averageLabel(item))
         }
         LabeledValue("Units left", item.unitsLeft.toString())
         Calc.frequency(item.subscription)?.let { subscription ->
@@ -396,7 +396,7 @@ private fun SwipeEntryRow(entry: UsageEntry, item: Item, onClick: () -> Unit, on
         val days = Calc.daysBetween(entry.start, entry.end)
         Row(
             Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).clickable(onClick = onClick)
-                .padding(vertical = 12.dp, horizontal = 4.dp),
+                .padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {

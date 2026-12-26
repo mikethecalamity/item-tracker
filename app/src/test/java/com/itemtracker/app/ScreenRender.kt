@@ -93,7 +93,16 @@ class ScreenRender {
     @Test fun itemIdle() { show { HistoryScreen(it, "vit") {} }; save("item-idle") }
     @Test fun edit() {
         show { HistoryScreen(it, "powder") {} }
-        rule.onNodeWithText("Edit").performClick(); rule.waitForIdle(); save("edit", true)
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithText("Edit").performClick()
+        repeat(40) { rule.mainClock.advanceTimeByFrame(); org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(16)) }
+        save("edit", true)
+    }
+    @Test fun controlPlainDialogWithTextField() {
+        rule.setContent {
+            androidx.compose.material3.AlertDialog({}, {}, text = { androidx.compose.material3.OutlinedTextField("x", {}) })
+        }
+        rule.waitForIdle()
     }
     @Test fun delete() {
         show { HistoryScreen(it, "powder") {} }

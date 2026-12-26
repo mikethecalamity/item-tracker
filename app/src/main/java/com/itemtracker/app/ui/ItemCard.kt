@@ -122,8 +122,8 @@ fun ItemCard(
                     if (item.quantity > 1) " · ${item.unitsLeft} left" else "",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                // The second line is only needed at large text sizes
+                maxLines = 2,
             )
         }
         Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {

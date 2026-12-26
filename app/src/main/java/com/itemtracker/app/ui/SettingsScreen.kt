@@ -122,12 +122,12 @@ fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
         ) {
             Section("Ordering") {
                 QuantityRow(
-                    label = "Order day of the month",
-                    description = "Shorter months use their last day",
+                    label = "Order day",
+                    description = "Day of the month. Shorter months use their last day.",
                     value = settings.orderDay, minimum = 1, maximum = 31,
                 ) { viewModel.updateSettings(settings.copy(orderDay = it)) }
                 QuantityRow(
-                    label = "Days you can go without",
+                    label = "Days without",
                     description = "Wait for the next order day if an item runs out this close to it",
                     value = settings.graceDays, minimum = 0, maximum = 30,
                 ) { viewModel.updateSettings(settings.copy(graceDays = it)) }
