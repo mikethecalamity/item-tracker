@@ -52,7 +52,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 /**
- * Show the item grid and handle starting, stopping, dating and deleting items
+ * Show the item grid and handle starting, stopping and dating items
  *
  * @param viewModel the [MainViewModel] to use
  * @param onOpenHistory called with the item id when its history button is tapped
@@ -72,7 +72,6 @@ fun HomeScreen(viewModel: MainViewModel, onOpenHistory: (String) -> Unit, onOpen
     var pendingStartSize by remember { mutableStateOf<Double?>(null) }
     var toStop by remember { mutableStateOf<Item?>(null) }
     var stopOnOtherDay by remember { mutableStateOf<Item?>(null) }
-    var toDelete by remember { mutableStateOf<Item?>(null) }
     var pickStartFor by remember { mutableStateOf<Item?>(null) }
     var addPrefill by remember { mutableStateOf<Amazon.Shared?>(null) }
     var showAdd by remember { mutableStateOf(false) }
@@ -103,6 +102,8 @@ fun HomeScreen(viewModel: MainViewModel, onOpenHistory: (String) -> Unit, onOpen
                 onClick = { addPrefill = null; showAdd = true },
                 shape = CircleShape,
                 modifier = Modifier.size(64.dp),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             ) { Icon(Icons.Filled.Add, contentDescription = "Add item", modifier = Modifier.size(32.dp)) }
         },
         floatingActionButtonPosition = FabPosition.Center,
@@ -141,7 +142,6 @@ fun HomeScreen(viewModel: MainViewModel, onOpenHistory: (String) -> Unit, onOpen
                         },
                         onLongPress = { pickStartFor = item },
                         onHistory = { onOpenHistory(item.id) },
-                        onDelete = { toDelete = item },
                         onWarning = { warnings -> warningsFor = item to warnings },
                     )
                 }
@@ -230,17 +230,6 @@ fun HomeScreen(viewModel: MainViewModel, onOpenHistory: (String) -> Unit, onOpen
         )
     }
 
-    toDelete?.let { item ->
-        ConfirmDialog(
-            title = "Delete ${item.name}?",
-            text = "This removes the item and all of its history.",
-            confirmLabel = "Delete",
-            destructive = true,
-            onDismiss = { toDelete = null },
-            onConfirm = { viewModel.deleteItem(item.id); toDelete = null },
-        )
-    }
-
     if (showAdd) {
         AddItemDialog(
             viewModel = viewModel,
@@ -265,7 +254,7 @@ private fun StartDialog(item: Item, onDismiss: () -> Unit, onStart: (Double?) ->
         onDismissRequest = onDismiss,
         title = { Text("Start ${item.name}?") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Start using a new one today? This begins tracking how long it lasts.")
                 if (item.unitsLeft <= 0 && !item.isActive) {
                     Text("You had none left, so this counts a new order of ${item.quantity}.")

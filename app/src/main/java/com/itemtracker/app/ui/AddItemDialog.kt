@@ -6,12 +6,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -37,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.itemtracker.app.Amazon
 import com.itemtracker.app.ImageUtil
@@ -90,23 +87,11 @@ fun AddItemDialog(
         if (prefill?.url != null && Amazon.looksLikeAmazon(prefill.url)) fetch()
     }
 
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val picked = viewModel.imageFromUri(uri)
-            if (picked == null) {
-                status = "Could not read that picture"
-                return@launch
-            }
-            image = picked
-        }
-    }
-
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Add item") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = link,
                     onValueChange = { link = it },
@@ -119,10 +104,10 @@ fun AddItemDialog(
                         Text("Get details")
                     }
                     Spacer(Modifier.width(12.dp))
-                    if (loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+                    if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 }
                 Text(
-                    "Tip: in the Amazon app, tap Share → Subscription Tracker to fill this in automatically.",
+                    "Or tap Share → Subscription Tracker in the Amazon app",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -134,13 +119,7 @@ fun AddItemDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 QuantityRow(quantity) { quantity = it }
-                ImageRow(
-                    image = image,
-                    onChoose = {
-                        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    },
-                    onRemove = { image = null },
-                )
+                PictureRow(viewModel, image, onChange = { image = it }, onError = { status = it })
                 status?.let { text ->
                     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
@@ -160,81 +139,38 @@ fun AddItemDialog(
 }
 
 /**
- * Show a labeled number stepper
- *
- * @param value the current number
- * @param label the label
- * @param description a short explanation under the label
- * @param minimum the smallest allowed number
- * @param onChange called with the new number
- */
-@Composable
-fun QuantityRow(
-    value: Int,
-    label: String = "Order quantity",
-    description: String = "Units per order, such as 3 for a 3-pack",
-    minimum: Int = 1,
-    onChange: (Int) -> Unit,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        OutlinedButton(onClick = { onChange((value - 1).coerceAtLeast(minimum)) }, enabled = value > minimum) {
-            Text("−")
-        }
-        Text(
-            "$value",
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.width(40.dp),
-            textAlign = TextAlign.Center,
-        )
-        OutlinedButton(onClick = { onChange(value + 1) }) { Text("+") }
-    }
-}
-
-/**
  * Show the picture of an item with buttons to choose, change or remove it
  *
+ * @param viewModel the [MainViewModel] to use
  * @param image the base64 picture, or null
- * @param onChoose called when the user wants to pick a picture
- * @param onRemove called when the user removes the picture
+ * @param onChange called with the new picture, or null when it is removed
+ * @param onError called with a message when a chosen picture cannot be read
  */
 @Composable
-fun ImageRow(image: String?, onChoose: () -> Unit, onRemove: () -> Unit) {
+fun PictureRow(viewModel: MainViewModel, image: String?, onChange: (String?) -> Unit, onError: (String) -> Unit) {
+    val scope = rememberCoroutineScope()
     val bitmap = remember(image) { image?.let { ImageUtil.toImageBitmap(it) } }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.size(64.dp).clip(RoundedCornerShape(8.dp))
-                .background(if (bitmap != null) Color.White else MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (bitmap != null) {
-                Image(
-                    bitmap,
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(64.dp),
-                )
-            }
-            else {
-                Text(
-                    "No\npicture",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        Spacer(Modifier.width(12.dp))
-        Column {
-            OutlinedButton(onClick = onChoose) { Text(if (bitmap == null) "Choose picture" else "Change picture") }
-            if (bitmap != null) TextButton(onClick = onRemove) { Text("Remove picture") }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val picked = viewModel.imageFromUri(uri)
+            if (picked == null) onError("Could not read that picture") else onChange(picked)
         }
     }
-    Spacer(Modifier.height(2.dp))
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (bitmap != null) {
+            Image(
+                bitmap,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)).background(Color.White),
+            )
+        }
+        Column {
+            OutlinedButton(onClick = {
+                picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }) { Text(if (bitmap == null) "Choose picture" else "Change picture") }
+            if (bitmap != null) TextButton(onClick = { onChange(null) }) { Text("Remove picture") }
+        }
+    }
 }

@@ -150,6 +150,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             sizeUnit = details.sizeUnit?.trim()?.ifBlank { null },
             subscription = details.subscription,
             lastDelivery = details.lastDelivery,
+            imageBase64 = details.imageBase64,
             updatedAt = System.currentTimeMillis(),
         )
     }
@@ -164,17 +165,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val sizeUnit: String?,
         val subscription: String?,
         val lastDelivery: LocalDate?,
+        val imageBase64: String?,
     )
-
-    /**
-     * Set or remove the picture of an item
-     *
-     * @param id the item id
-     * @param imageBase64 the picture, or null to remove it
-     */
-    fun setImage(id: String, imageBase64: String?) = mutateItem(id) { item ->
-        item.copy(imageBase64 = imageBase64, updatedAt = System.currentTimeMillis())
-    }
 
     /**
      * Delete an item, keeping a tombstone for the sync file

@@ -21,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -122,22 +121,20 @@ fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Section("Ordering") {
-                NumberSetting(
+                QuantityRow(
                     label = "Order day of the month",
-                    description = "Orders are estimated for this day. Months that are shorter use their last day.",
-                    value = settings.orderDay, range = 1..31,
+                    description = "Shorter months use their last day",
+                    value = settings.orderDay, minimum = 1, maximum = 31,
                 ) { viewModel.updateSettings(settings.copy(orderDay = it)) }
-                NumberSetting(
+                QuantityRow(
                     label = "Days you can go without",
-                    description = "If an item runs out this many days or fewer before an order day, " +
-                        "wait for that order day. Otherwise order a month earlier.",
-                    value = settings.graceDays, range = 0..30,
+                    description = "Wait for the next order day if an item runs out this close to it",
+                    value = settings.graceDays, minimum = 0, maximum = 30,
                 ) { viewModel.updateSettings(settings.copy(graceDays = it)) }
-                NumberSetting(
+                QuantityRow(
                     label = "Heads-up days",
-                    description = "Show the order badge, and send delivery alerts, this many days before the order " +
-                        "date. Set it a little earlier than Amazon's cutoff for changing a delivery.",
-                    value = settings.headsUpDays, range = 0..60,
+                    description = "How early to remind you to order. Allow time before Amazon's cutoff for changes.",
+                    value = settings.headsUpDays, minimum = 0, maximum = 60,
                 ) { viewModel.updateSettings(settings.copy(headsUpDays = it)) }
             }
 
@@ -160,26 +157,24 @@ fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 
             Section("Notifications") {
                 Text(
-                    "One summary a day, around 9 AM, only when something needs attention. " +
-                        "Covers items with finished uses.",
+                    "One summary a day around 9 AM, only when something needs attention",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 SwitchSetting(
                     label = "Delivery alerts",
-                    description = "Before the order day: skip an item that would pile up, or add one that would " +
-                        "run out before its own next delivery. Needs a subscription and last delivery date.",
+                    description = "What to skip or add before the next order day. " +
+                        "Needs a subscription and last delivery date.",
                     checked = settings.deliveryAlerts,
                 ) { checked -> setAlerts(settings.copy(deliveryAlerts = checked)) }
                 SwitchSetting(
-                    label = "\"Did you run out?\"",
-                    description = "Asks about items still in use a week past their estimated run-out, " +
-                        "so the averages stay accurate.",
+                    label = "Did you run out?",
+                    description = "Asks about items a week past their expected run-out",
                     checked = settings.runOutAlerts,
                 ) { checked -> setAlerts(settings.copy(runOutAlerts = checked)) }
                 if ((settings.deliveryAlerts || settings.runOutAlerts) && !Reminders.canNotify(context)) {
                     Text(
-                        "Notifications are turned off for this app in Android settings.",
+                        "Notifications are turned off in Android settings",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -194,8 +189,8 @@ fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 
             Section("Google Drive sync") {
                 Text(
-                    "Keeps your data in a file in Google Drive. The Google Drive app must be installed; " +
-                        "pick \"Drive\" in the file picker. To share with a partner, both phones choose the same file.",
+                    "Keeps your data in a Drive file. Needs the Google Drive app: choose Drive in the file picker. " +
+                        "To share with a partner, choose the same file on both phones.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -225,7 +220,7 @@ fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 }
             }
 
-            Section("Export & import") {
+            Section("Export and import") {
                 OutlinedButton(
                     onClick = { exportCsv.launch("subscription-tracker-${LocalDate.now()}.csv") },
                     modifier = Modifier.fillMaxWidth(),
@@ -233,17 +228,14 @@ fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 OutlinedButton(
                     onClick = { importCsv.launch(arrayOf("*/*")) },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Import CSV (replaces all data)") }
+                ) { Text("Import CSV and replace all data") }
                 Text(
-                    "Columns: name, amazon_url, quantity (per order), units_left, size, size_unit, in_use_since, " +
-                        "subscription, last_delivery, use_start, use_end, use_size. " +
-                        "Dates as YYYY-MM-DD, one row per past use. Pictures aren't included in CSV; " +
-                        "items with the same name keep their picture on import.",
+                    "One row per past use. Pictures stay with items that keep the same name.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (viewModel.hasBackup()) {
-                    TextButton(onClick = { confirmRestore = true }) { Text("Restore data from before the last import") }
+                    TextButton(onClick = { confirmRestore = true }) { Text("Undo the last import") }
                 }
             }
 
@@ -328,39 +320,5 @@ private fun SwitchSetting(label: String, description: String, checked: Boolean, 
             )
         }
         Switch(checked = checked, onCheckedChange = onChange)
-    }
-}
-
-@Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            content()
-        }
-    }
-}
-
-@Composable
-private fun NumberSetting(label: String, description: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(end = 8.dp)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        OutlinedButton(onClick = { onChange((value - 1).coerceIn(range)) }, enabled = value > range.first) {
-            Text("−")
-        }
-        Text(
-            "$value",
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.width(36.dp),
-            textAlign = TextAlign.Center,
-        )
-        OutlinedButton(onClick = { onChange((value + 1).coerceIn(range)) }, enabled = value < range.last) { Text("+") }
     }
 }
