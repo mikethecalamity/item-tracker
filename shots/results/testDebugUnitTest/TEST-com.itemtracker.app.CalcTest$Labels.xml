@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.itemtracker.app.CalcTest$Labels" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-26T04:47:31.756Z" hostname="runnervmee2he" time="0.016">
+  <properties/>
+  <testcase name="&quot;1&quot; days -&gt; &quot;1 week&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.002"/>
+  <testcase name="&quot;7&quot; days -&gt; &quot;1 week&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.0"/>
+  <testcase name="&quot;7.2&quot; days -&gt; &quot;2 weeks&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.0"/>
+  <testcase name="&quot;14&quot; days -&gt; &quot;2 weeks&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.0"/>
+  <testcase name="&quot;21&quot; days -&gt; &quot;3 weeks&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.0"/>
+  <testcase name="&quot;22&quot; days -&gt; &quot;1 month&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.001"/>
+  <testcase name="&quot;31&quot; days -&gt; &quot;1 month&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.001"/>
+  <testcase name="&quot;32&quot; days -&gt; &quot;5 weeks&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.0"/>
+  <testcase name="&quot;35&quot; days -&gt; &quot;5 weeks&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.0"/>
+  <testcase name="&quot;42&quot; days -&gt; &quot;6 weeks&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.0"/>
+  <testcase name="&quot;49&quot; days -&gt; &quot;7 weeks&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.0"/>
+  <testcase name="&quot;50&quot; days -&gt; &quot;2 months&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.001"/>
+  <testcase name="&quot;61&quot; days -&gt; &quot;2 months&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.0"/>
+  <testcase name="&quot;62&quot; days -&gt; &quot;2 months&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.0"/>
+  <testcase name="&quot;92&quot; days -&gt; &quot;3 months&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.0"/>
+  <testcase name="&quot;93&quot; days -&gt; &quot;4 months&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.0"/>
+  <testcase name="&quot;365&quot; days -&gt; &quot;12 months&quot;" classname="com.itemtracker.app.CalcTest$Labels" time="0.001"/>
+  <testcase name="averageLabelTest()" classname="com.itemtracker.app.CalcTest$Labels" time="0.0"/>
+  <testcase name="averageLabelTestNoHistory()" classname="com.itemtracker.app.CalcTest$Labels" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.itemtracker.app.ScreenRender" tests="11" skipped="0" failures="1" errors="0" timestamp="2026-12-26T04:46:23.296Z" hostname="runnervmee2he" time="68.17">
+  <properties/>
+  <testcase name="delete" classname="com.itemtracker.app.ScreenRender" time="5.664"/>
+  <testcase name="homeDark" classname="com.itemtracker.app.ScreenRender" time="0.371"/>
+  <testcase name="settingsEnd" classname="com.itemtracker.app.ScreenRender" time="0.342"/>
+  <testcase name="edit" classname="com.itemtracker.app.ScreenRender" time="0.466"/>
+  <testcase name="home" classname="com.itemtracker.app.ScreenRender" time="0.193"/>
+  <testcase name="item" classname="com.itemtracker.app.ScreenRender" time="0.175"/>
+  <testcase name="controlPlainDialogWithTextField" classname="com.itemtracker.app.ScreenRender" time="60.112">
+    <failure message="androidx.test.espresso.AppNotIdleException: Compose did not get idle after 329326 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions failed ." type="androidx.test.espresso.AppNotIdleException">androidx.test.espresso.AppNotIdleException: Compose did not get idle after 329326 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions failed .
+	at androidx.test.espresso.AppNotIdleException.create(AppNotIdleException.java:11)
+	at androidx.compose.ui.test.RobolectricIdlingStrategy$runUntilIdle$1.invoke(RobolectricIdlingStrategy.android.kt:55)
+	at androidx.compose.ui.test.RobolectricIdlingStrategy$runUntilIdle$1.invoke(RobolectricIdlingStrategy.android.kt:48)
+	at androidx.compose.ui.test.AndroidSynchronization_androidKt.runOnUiThread(AndroidSynchronization.android.kt:33)
+	at androidx.compose.ui.test.RobolectricIdlingStrategy.runUntilIdle(RobolectricIdlingStrategy.android.kt:48)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.waitForIdle(ComposeUiTest.android.kt:346)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$waitForIdle(ComposeUiTest.android.kt:219)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitForIdle(ComposeUiTest.android.kt:416)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.setContent(ComposeUiTest.android.kt:499)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.setContent(AndroidComposeTestRule.android.kt:348)
+	at com.itemtracker.app.ScreenRender.controlPlainDialogWithTextField(ScreenRender.kt:102)
+</failure>
+  </testcase>
+  <testcase name="homeBig" classname="com.itemtracker.app.ScreenRender" time="0.286"/>
+  <testcase name="itemIdle" classname="com.itemtracker.app.ScreenRender" time="0.189"/>
+  <testcase name="itemWarn" classname="com.itemtracker.app.ScreenRender" time="0.193"/>
+  <testcase name="settings" classname="com.itemtracker.app.ScreenRender" time="0.176"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
