@@ -128,7 +128,7 @@ object Calc {
     fun daysBetween(start: LocalDate, end: LocalDate): Long = max(1L, ChronoUnit.DAYS.between(start, end))
 
     /**
-     * Label a number of days
+     * Label a number of days, singular for one
      *
      * @param days the days
      * @return the label, such as "1 day" or "12 days"
