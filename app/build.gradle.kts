@@ -46,6 +46,7 @@ android {
         buildConfig = true
     }
     testOptions {
+        unitTests.isIncludeAndroidResources = true
         unitTests.all { it.useJUnitPlatform() }
     }
 }
@@ -78,5 +79,10 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.assertj:assertj-core:3.27.3")
     // The android.jar used by unit tests only has stubs for org.json, so tests use the real library
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    testRuntimeOnly("org.junit.vintage:junit-vintage-engine")
     testImplementation("org.json:json:20240303")
 }

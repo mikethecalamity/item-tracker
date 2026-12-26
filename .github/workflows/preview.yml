@@ -1,0 +1,21 @@
+name: Preview
+on:
+  push:
+    branches: [design-preview]
+permissions:
+  contents: write
+jobs:
+  render:
+    if: "!startsWith(github.event.head_commit.message, 'shots')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: {distribution: temurin, java-version: 21}
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew testDebugUnitTest --continue
+      - if: always()
+        run: |
+          mkdir -p shots; cp -r app/build/test-results shots/results || true
+          git config user.name ci; git config user.email ci@example.com
+          git add -f shots; git commit -m "shots" && git push
