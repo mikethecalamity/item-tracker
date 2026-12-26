@@ -2,9 +2,7 @@ package com.itemtracker.app.ui
 
 import android.content.Intent
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,10 +15,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -58,14 +57,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.itemtracker.app.Calc
+import com.itemtracker.app.ImageUtil
 import com.itemtracker.app.Item
 import com.itemtracker.app.MainViewModel
+import com.itemtracker.app.Settings
 import com.itemtracker.app.UsageEntry
 import java.time.LocalDate
 import kotlinx.coroutines.launch
@@ -88,7 +92,6 @@ fun HistoryScreen(viewModel: MainViewModel, itemId: String, onBack: () -> Unit) 
         return
     }
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
 
     var editDetails by remember { mutableStateOf(false) }
     var editEntry by remember { mutableStateOf<UsageEntry?>(null) }
@@ -96,19 +99,7 @@ fun HistoryScreen(viewModel: MainViewModel, itemId: String, onBack: () -> Unit) 
     var deleteEntry by remember { mutableStateOf<UsageEntry?>(null) }
     var confirmCancel by remember { mutableStateOf(false) }
     var confirmDelivery by remember { mutableStateOf(false) }
-    var imageBusy by remember { mutableStateOf(false) }
-    var imageStatus by remember { mutableStateOf<String?>(null) }
-
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) scope.launch {
-            val image = viewModel.imageFromUri(uri)
-            if (image == null) {
-                imageStatus = "Could not read that picture"
-                return@launch
-            }
-            viewModel.setImage(item.id, image)
-        }
-    }
+    var confirmDeleteItem by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -119,7 +110,16 @@ fun HistoryScreen(viewModel: MainViewModel, itemId: String, onBack: () -> Unit) 
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
-                actions = { TextButton(onClick = { editDetails = true }) { Text("Edit") } },
+                actions = {
+                    TextButton(onClick = { editDetails = true }) { Text("Edit") }
+                    IconButton(onClick = { confirmDeleteItem = true }) {
+                        Icon(
+                            Icons.Filled.Delete,
+                            contentDescription = "Delete item",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
             )
         },
     ) { padding ->
@@ -128,52 +128,7 @@ fun HistoryScreen(viewModel: MainViewModel, itemId: String, onBack: () -> Unit) 
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item {
-                Column {
-                    ImageRow(
-                        image = item.imageBase64,
-                        onChoose = {
-                            picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                        },
-                        onRemove = { viewModel.setImage(item.id, null) },
-                    )
-                    if (item.amazonUrl != null) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(enabled = !imageBusy, onClick = {
-                                imageBusy = true; imageStatus = null
-                                scope.launch {
-                                    val result = viewModel.fetchAmazon(item.amazonUrl)
-                                    imageBusy = false
-                                    val image = result?.imageBase64
-                                    if (image == null) {
-                                        imageStatus = "Could not get a picture from Amazon"
-                                        return@launch
-                                    }
-                                    viewModel.setImage(item.id, image)
-                                }
-                            }) { Text("Get picture from Amazon") }
-                            if (imageBusy) {
-                                CircularProgressIndicator(
-                                    Modifier.padding(start = 4.dp).width(18.dp).height(18.dp),
-                                    strokeWidth = 2.dp,
-                                )
-                            }
-                        }
-                    }
-                    imageStatus?.let { text ->
-                        Text(text, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-
-            item {
-                SummaryCard(
-                    item,
-                    settings,
-                    onCancelCurrent = { confirmCancel = true },
-                    onDeliveryArrived = { confirmDelivery = true },
-                )
-            }
+            item { CurrentUseCard(item, settings, onCancelCurrent = { confirmCancel = true }) }
 
             if (item.amazonUrl != null) {
                 item {
@@ -193,16 +148,20 @@ fun HistoryScreen(viewModel: MainViewModel, itemId: String, onBack: () -> Unit) 
                 }
             }
 
+            item { SupplyCard(item, onDeliveryArrived = { confirmDelivery = true }) }
+
             item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("History", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { addEntry = true }) { Text("+ Add past use") }
+                    TextButton(onClick = { addEntry = true }) { Text("Add past use") }
                 }
-                Text(
-                    "Tap an entry to edit it. Swipe left to delete.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (item.liveHistory.isNotEmpty()) {
+                    Text(
+                        "Tap an entry to edit it, swipe left to delete it",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             val history = item.liveHistory
             if (history.isEmpty()) {
@@ -225,7 +184,7 @@ fun HistoryScreen(viewModel: MainViewModel, itemId: String, onBack: () -> Unit) 
         }
     }
 
-    if (editDetails) EditDetailsDialog(item, onDismiss = { editDetails = false }) { details ->
+    if (editDetails) EditDetailsDialog(viewModel, item, onDismiss = { editDetails = false }) { details ->
         viewModel.updateItem(item.id, details)
         editDetails = false
     }
@@ -279,6 +238,18 @@ fun HistoryScreen(viewModel: MainViewModel, itemId: String, onBack: () -> Unit) 
         )
     }
 
+    if (confirmDeleteItem) ConfirmDialog(
+        title = "Delete ${item.name}?",
+        text = "This removes the item and all of its history.",
+        confirmLabel = "Delete",
+        destructive = true,
+        onDismiss = { confirmDeleteItem = false },
+        onConfirm = {
+            confirmDeleteItem = false
+            viewModel.deleteItem(item.id)
+        },
+    )
+
     if (confirmCancel) ConfirmDialog(
         title = "Cancel current use?",
         text = "Use this if you started it by mistake. Nothing is added to the history.",
@@ -289,111 +260,110 @@ fun HistoryScreen(viewModel: MainViewModel, itemId: String, onBack: () -> Unit) 
     )
 }
 
+/** Show when to order first, then the dates and warnings behind it */
 @Composable
-private fun SummaryCard(
-    item: Item,
-    settings: com.itemtracker.app.Settings,
-    onCancelCurrent: () -> Unit,
-    onDeliveryArrived: () -> Unit,
-) {
+private fun CurrentUseCard(item: Item, settings: Settings, onCancelCurrent: () -> Unit) {
     val today = LocalDate.now()
-    val perOrder = Calc.averageDays(item)
-    val perUnit = Calc.averageDaysPerUnit(item)
     val estimate = Calc.estimate(item, settings, today)
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            LabeledValue(
-                "Per order of ${item.quantity}",
-                if (perOrder == null) "— (no finished uses yet)" else Calc.roundedLabel(perOrder),
-            )
-            if (perUnit != null) {
-                val usualSize = item.sizeAmount?.let { amount -> " of " + Calc.sizeLabel(amount, item.sizeUnit) }
-                    .orEmpty()
-                LabeledValue("Per unit$usualSize", Calc.roundedLabel(perUnit))
-                Text(
-                    "Exact: %.1f days per unit".format(perUnit) +
-                        if (item.quantity > 1) ", %.1f per order".format(perUnit * item.quantity) else "",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Units left", modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onClick = onDeliveryArrived) { Text("Delivery arrived") }
-                Text(item.unitsLeft.toString(), fontWeight = FontWeight.SemiBold)
-            }
-            SubscriptionRows(item, settings, today)
-            HorizontalDivider(Modifier.padding(vertical = 4.dp))
-            if (item.activeStart != null) {
-                LabeledValue(
-                    "In use since",
-                    Calc.longDate(item.activeStart) +
-                        (item.activeSize?.let { amount -> " (${Calc.sizeLabel(amount, item.sizeUnit)})" } ?: ""),
-                )
-                if (estimate != null) {
-                    LabeledValue("This unit runs out", Calc.longDate(estimate.unitRunOut))
-                    LabeledValue("All units run out", Calc.longDate(estimate.runOut))
-                    LabeledValue(
-                        "Est. order date",
-                        Calc.longDate(estimate.orderDate) + when {
-                            estimate.daysUntilOrder < 0 -> " (overdue)"
-                            estimate.daysUntilOrder == 0L -> " (today)"
-                            else -> " (in ${estimate.daysUntilOrder} days)"
+    val bitmap = remember(item.imageBase64) { item.imageBase64?.let { ImageUtil.toImageBitmap(it) } }
+    Section(title = null) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.weight(1f)) {
+                when {
+                    estimate != null -> Headline(
+                        label = "Order by",
+                        value = Calc.longDate(estimate.orderDate),
+                        detail = when {
+                            estimate.daysUntilOrder < 0 -> "Overdue"
+                            estimate.daysUntilOrder == 0L -> "Today"
+                            estimate.daysUntilOrder == 1L -> "Tomorrow"
+                            else -> "In ${estimate.daysUntilOrder} days"
                         },
                         highlight = estimate.daysUntilOrder <= settings.headsUpDays,
                     )
-                }
-                else {
-                    LabeledValue("This unit runs out", "—")
-                    LabeledValue("All units run out", "—")
-                    LabeledValue("Est. order date", "—")
-                    Text(
-                        "Estimates appear after the first finished use.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                TextButton(onClick = onCancelCurrent, contentPadding = PaddingValues(0.dp)) {
-                    Text("Started by mistake? Cancel current use")
+                    item.isActive -> Headline("Order by", "—", "Shows after the first finished use")
+                    else -> Headline("Status", "Not in use", "Tap it on the main screen to start one")
                 }
             }
-            else {
-                Text(
-                    "Not in use. Tap the item on the main screen to start it.",
-                    style = MaterialTheme.typography.bodyMedium,
+            if (bitmap != null) {
+                Image(
+                    bitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(72.dp).clip(RoundedCornerShape(8.dp)).background(Color.White),
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun SubscriptionRows(item: Item, settings: com.itemtracker.app.Settings, today: LocalDate) {
-    val subscription = Calc.frequency(item.subscription) ?: return
-    LabeledValue("Subscription", "every ${subscription.label}")
-    Calc.nextDelivery(item, today)?.let { next -> LabeledValue("Next delivery", Calc.longDate(next)) }
-    Calc.warnings(item, settings, today).forEach { warning ->
-        Row(verticalAlignment = Alignment.Top) {
-            Icon(
-                Icons.Filled.Warning,
-                contentDescription = null,
-                tint = WarningRed,
-                modifier = Modifier.padding(end = 6.dp).width(18.dp).height(18.dp),
+        Calc.warnings(item, settings, today).forEach { warning -> WarningRow(warning) }
+        item.activeStart?.let { start ->
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            LabeledValue(
+                "In use since",
+                Calc.longDate(start) +
+                    (item.activeSize?.let { amount -> " (${Calc.sizeLabel(amount, item.sizeUnit)})" } ?: ""),
             )
-            Text(warning, style = MaterialTheme.typography.bodySmall, color = WarningRed)
+            LabeledValue("This unit runs out", estimate?.let { Calc.longDate(it.unitRunOut) } ?: "—")
+            if (item.unitsLeft > 1) {
+                LabeledValue("All units run out", estimate?.let { Calc.longDate(it.runOut) } ?: "—")
+            }
+            TextButton(onClick = onCancelCurrent, contentPadding = PaddingValues(0.dp)) {
+                Text("Started by mistake? Cancel this use")
+            }
         }
     }
 }
 
+/** Show how long units and orders last, what is on hand and when more arrives */
 @Composable
-private fun LabeledValue(label: String, value: String, highlight: Boolean = false) {
-    Row {
-        Text(label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            value,
-            fontWeight = FontWeight.SemiBold,
-            color = if (highlight) DueOrange else MaterialTheme.colorScheme.onSurface,
+private fun SupplyCard(item: Item, onDeliveryArrived: () -> Unit) {
+    val perUnit = Calc.averageDaysPerUnit(item)
+    val usualSize = item.sizeAmount?.let { amount -> " (${Calc.sizeLabel(amount, item.sizeUnit)})" }.orEmpty()
+    Section("How long it lasts") {
+        LabeledValue(
+            "One unit$usualSize",
+            perUnit?.let { days -> "${Calc.roundedLabel(days)} (%.1f days)".format(days) } ?: "—",
         )
+        if (item.quantity > 1) {
+            LabeledValue("An order of ${item.quantity}", Calc.averageLabel(item))
+        }
+        LabeledValue("Units left", item.unitsLeft.toString())
+        Calc.frequency(item.subscription)?.let { subscription ->
+            LabeledValue("Subscription", "Every ${subscription.label}")
+        }
+        Calc.nextDelivery(item)?.let { next -> LabeledValue("Next delivery", Calc.longDate(next)) }
+        OutlinedButton(onClick = onDeliveryArrived, modifier = Modifier.fillMaxWidth()) { Text("Delivery arrived") }
+    }
+}
+
+@Composable
+private fun Headline(label: String, value: String, detail: String, highlight: Boolean = false) {
+    Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(value, style = MaterialTheme.typography.headlineSmall)
+    Text(
+        detail,
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (highlight) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun WarningRow(warning: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(
+            Icons.Filled.Warning,
+            contentDescription = "Subscription warning",
+            tint = MaterialTheme.colorScheme.error,
+            modifier = Modifier.size(20.dp),
+        )
+        Text(warning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+    }
+}
+
+@Composable
+private fun LabeledValue(label: String, value: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -426,7 +396,7 @@ private fun SwipeEntryRow(entry: UsageEntry, item: Item, onClick: () -> Unit, on
         val days = Calc.daysBetween(entry.start, entry.end)
         Row(
             Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).clickable(onClick = onClick)
-                .padding(vertical = 12.dp, horizontal = 4.dp),
+                .padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -437,14 +407,23 @@ private fun SwipeEntryRow(entry: UsageEntry, item: Item, onClick: () -> Unit, on
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(Calc.roundedLabel(days.toDouble()), fontWeight = FontWeight.SemiBold)
+            Text(Calc.roundedLabel(days.toDouble()), fontWeight = FontWeight.Medium)
         }
     }
-    HorizontalDivider()
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @Composable
-private fun EditDetailsDialog(item: Item, onDismiss: () -> Unit, onSave: (MainViewModel.ItemDetails) -> Unit) {
+private fun EditDetailsDialog(
+    viewModel: MainViewModel,
+    item: Item,
+    onDismiss: () -> Unit,
+    onSave: (MainViewModel.ItemDetails) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var image by remember { mutableStateOf(item.imageBase64) }
+    var imageBusy by remember { mutableStateOf(false) }
+    var imageStatus by remember { mutableStateOf<String?>(null) }
     var name by remember { mutableStateOf(item.name) }
     var link by remember { mutableStateOf(item.amazonUrl.orEmpty()) }
     var quantity by remember { mutableIntStateOf(item.quantity) }
@@ -458,7 +437,7 @@ private fun EditDetailsDialog(item: Item, onDismiss: () -> Unit, onSave: (MainVi
         onDismissRequest = onDismiss,
         title = { Text("Edit item") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     name,
                     { name = it },
@@ -473,6 +452,25 @@ private fun EditDetailsDialog(item: Item, onDismiss: () -> Unit, onSave: (MainVi
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                PictureRow(viewModel, image, onChange = { image = it }, onError = { imageStatus = it })
+                if (link.isNotBlank()) {
+                    TextButton(enabled = !imageBusy, onClick = {
+                        imageBusy = true
+                        imageStatus = null
+                        scope.launch {
+                            val fetched = viewModel.fetchAmazon(link.trim())?.imageBase64
+                            imageBusy = false
+                            if (fetched == null) {
+                                imageStatus = "Could not get a picture from Amazon"
+                                return@launch
+                            }
+                            image = fetched
+                        }
+                    }) { Text(if (imageBusy) "Getting picture…" else "Get picture from Amazon") }
+                }
+                imageStatus?.let { text ->
+                    Text(text, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
                 QuantityRow(quantity) { quantity = it }
                 QuantityRow(
                     unitsLeft,
@@ -507,7 +505,7 @@ private fun EditDetailsDialog(item: Item, onDismiss: () -> Unit, onSave: (MainVi
                     val unit = sizeAmount?.let { sizeUnit.ifBlank { Calc.ITEM_UNIT } }
                     onSave(
                         MainViewModel.ItemDetails(
-                            name, amazonUrl, quantity, unitsLeft, sizeAmount, unit, subscription, lastDelivery,
+                            name, amazonUrl, quantity, unitsLeft, sizeAmount, unit, subscription, lastDelivery, image,
                         ),
                     )
                 },
@@ -546,7 +544,7 @@ private fun SizePicker(
 ) {
     var expanded by remember { mutableStateOf(false) }
     var otherSelected by remember { mutableStateOf(unit !in Calc.SIZE_UNITS) }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = amountText,
@@ -589,7 +587,7 @@ private fun SizePicker(
             )
         }
         Text(
-            "Optional. Lets a different-size unit count fairly toward the average.",
+            "Optional, so a different size still counts fairly",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -648,7 +646,7 @@ private fun EntryDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Started", Modifier.weight(1f))
                     OutlinedButton(onClick = { picking = DateField.START }) { Text(Calc.longDate(start)) }

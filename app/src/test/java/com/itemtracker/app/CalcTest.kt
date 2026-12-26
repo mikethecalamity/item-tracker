@@ -164,6 +164,15 @@ internal class CalcTest {
             assertThat(Calc.estimate(item().copy(activeStart = TODAY), SETTINGS, TODAY)).isNull()
         }
 
+        @ParameterizedTest(name = "{0} -> {1}")
+        @CsvSource("2026-11-03, 1", "2026-11-10, 0.75", "2026-12-01, 0", "2026-12-20, 0")
+        fun fractionLeftTest(today: LocalDate, expected: Float) {
+            val item = item(entry(28)).copy(activeStart = TODAY)
+            val estimate = requireNotNull(Calc.estimate(item, SETTINGS, TODAY))
+
+            assertThat(Calc.fractionLeft(item, estimate, today)).isEqualTo(expected)
+        }
+
         @Test
         fun isDueSoonTest() {
             val item = item(entry(28)).copy(activeStart = LocalDate.of(2026, 10, 10))

@@ -39,20 +39,21 @@ Run them with `./gradlew test` or right-click the `test` folder in Android Studi
 - **Tap** an item that isn't in use to start it. You'll be asked to confirm; "Other day…" picks a past start date.
 - **Tap** an item that's in use to stop it. You'll be asked to confirm. "Other day…" lets you choose when it ran out.
 - **Long-press** an item to set a past start date, or to correct the current one.
-- **Green border** = in use. **Dark border** = not in use.
-- **☰ (bottom left)**: history, edit, picture, Reorder on Amazon, estimated order date.
-  Tap an entry to edit it, swipe left to delete it, or use **+ Add past use** to backfill.
-- **🗑 (bottom right)**: delete the item (asks first).
+- **Green border** = in use. **Red border** = check the subscription. **Thin gray border** = not in use.
+- **The bar** drains as the unit in use gets closer to its expected run-out. It needs at least one finished use.
+- **☰ (bottom right)**: order date, run-out dates, history, Reorder on Amazon. **Edit** has the picture and details, and
+  **🗑** next to it deletes the item (asks first).
+  Tap a history entry to edit it, swipe left to delete it, or use **Add past use** to backfill.
 - **+ (bottom middle)**: add an item. From the Amazon app, **Share → Subscription Tracker** fills in the link, name and picture.
-- **Order badge (top right)** appears when the order date is within your "due soon" window. Items are sorted by estimated run-out date, soonest first (ties by name), then items without an estimate A→Z.
+- **The order date (above the picture)** appears when the order date is within your "due soon" window. Items are sorted by estimated run-out date, soonest first (ties by name), then items without an estimate A→Z.
 
 ### Subscriptions
 In **☰ → Edit**, set the item's subscription frequency and the date of a past delivery. The app rolls that date forward
 by the frequency to find the next delivery.
-- With no finished uses yet, the tile shows the subscription in *gray italics* for reference. It is never used for the
+- With no finished uses yet, the tile shows the subscription in gray for reference. It is never used for the
   average, the run-out or order dates, or the order badge; those wait for real usage. Once there's an average, it
-  shows in bold.
-- With history, a red **⚠** (top-left) and red border appear when the subscription disagrees with the average:
+  shows in full color.
+- With history, a red **⚠** (above the picture) and red border appear when the subscription disagrees with the average:
   the frequency doesn't match it, the next delivery comes after you run out (beyond the grace days), or it comes more
   than one week or month (the subscription's unit) before you need it. Tap the ⚠ for details and a suggested frequency.
 
@@ -89,7 +90,7 @@ usual size, so it counts fairly toward the average, and its own run-out estimate
 - Shown values round **up** to: 1, 2, 3 weeks, 1 month, 5, 6, 7 weeks, 2 months, 3 months, …
   (Months allow ~1.5 days of slack because calendar months vary in length.)
 - **Run-out** = in-use start + exact average.
-- **Order date** = the first order day (Settings) on or after run-out, if that's within "days you can go without" (default 7).
+- **Order date** = the first order day (Settings) on or after run-out, if that's within "Days without" (default 7).
   Otherwise, the order day one month earlier.
 
 ### Google Drive sync
@@ -100,7 +101,7 @@ If your partner shared the file with you, add it to your My Drive (Drive → ⋮
 
 ### CSV
 `name,amazon_url,quantity,units_left,size,size_unit,in_use_since,subscription,last_delivery,use_start,use_end,use_size` with one row per past use and dates as `YYYY-MM-DD`.
-Import replaces everything, but a backup is saved first (Settings → *Restore data from before the last import*).
+Import replaces everything, but a backup is saved first (Settings → *Undo the last import*).
 
 ### Amazon
 Amazon retired its product API for apps like this in 2026. The replacement requires an affiliate account with sales.

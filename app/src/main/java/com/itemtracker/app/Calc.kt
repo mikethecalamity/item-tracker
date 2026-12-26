@@ -250,6 +250,19 @@ object Calc {
     }
 
     /**
+     * Estimate how much of the unit in use is left
+     *
+     * @param item the [Item] in use
+     * @param estimate the [Estimate] for the item
+     * @param today the current date
+     * @return a fraction from 1 (just started) to 0 (expected to have run out)
+     */
+    fun fractionLeft(item: Item, estimate: Estimate, today: LocalDate = LocalDate.now()): Float {
+        val totalDays = daysBetween(item.activeStart ?: return 0f, estimate.unitRunOut)
+        return (ChronoUnit.DAYS.between(today, estimate.unitRunOut).toFloat() / totalDays).coerceIn(0f, 1f)
+    }
+
+    /**
      * Explain where the subscription disagrees with the real average; only items with finished uses are checked
      *
      * Flags a frequency that differs from the rounded average, a next delivery that arrives after the item runs out
