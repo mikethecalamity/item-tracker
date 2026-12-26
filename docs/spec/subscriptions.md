@@ -5,10 +5,10 @@ Delivery dates, warnings and the daily summary. Part of the spec: start at `SPEC
 ## Subscriptions
 In **☰ → Edit**, set the item's subscription frequency and the date of a past delivery. The app rolls that date forward
 by the frequency to find the next delivery.
-- With no finished uses yet, the tile shows the subscription in gray for reference. It is never used for the
+- With no finished uses yet, the tile shows the subscription in gray italics for reference. It is never used for the
   average, the run-out or order dates, or the order badge; those wait for real usage. Once there's an average, it
-  shows in full color.
-- With history, a red **⚠** (above the picture) and red border appear when the subscription disagrees with the average:
+  shows upright, in full color.
+- With history, a red **⚠** (in the tile's top corner) and red border appear when the subscription disagrees with the average:
   the frequency doesn't match it, the next delivery comes after you run out (beyond the grace days), or it comes more
   than one week or month (the subscription's unit) before you need it. Tap the ⚠ for details and a suggested frequency.
 

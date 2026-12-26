@@ -8,12 +8,14 @@ The tiles, units, sizes, averages and order dates, and adding items from Amazon.
 - **Tap** an item that's in use to stop it. You'll be asked to confirm. "Other day…" lets you choose when it ran out.
 - **Long-press** an item to set a past start date, or to correct the current one.
 - **Green border** = in use. **Red border** = check the subscription. **Thin gray border** = not in use.
-- **The bar** drains as the unit in use gets closer to its expected run-out. It needs at least one finished use.
-- **☰ (bottom right)**: order date, run-out dates, history, Reorder on Amazon. **Edit** has the picture and details, and
+- **A gray italic duration** = your subscription setting, not measured yet (Mike, Dec 26). It turns upright, in full color, after the first
+  finished use.
+- **The bar (along the bottom)** drains as the unit in use gets closer to its expected run-out. It needs at least one finished use.
+- **☰ (beside the duration)**: order date, run-out dates, history, Reorder on Amazon. **Edit** has the picture and details, and
   **🗑** next to it deletes the item (asks first).
   Tap a history entry to edit it, swipe left to delete it, or use **Add past use** to backfill.
 - **+ (bottom middle)**: add an item. From the Amazon app, **Share → Subscription Tracker** fills in the link, name and picture.
-- **The order date (above the picture)** appears when the order date is within your "due soon" window. Items are sorted by estimated run-out date, soonest first (ties by name), then items without an estimate A→Z.
+- **The order date (a label in the tile's top corner, without the year)** appears when the order date is within your "due soon" window. Items are sorted by estimated run-out date, soonest first (ties by name), then items without an estimate A→Z.
 
 ## Units and orders
 - Every timer tracks **one unit** (one tube, one bottle).

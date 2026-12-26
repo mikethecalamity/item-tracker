@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -85,17 +86,12 @@ fun ItemCard(
             .border(borderWidth, borderColor, shape)
             .combinedClickable(onClick = onTap, onLongClick = onLongPress),
     ) {
-        StatusLine(
-            orderText = estimate?.takeIf { it.daysUntilOrder <= settings.headsUpDays }?.let { due ->
-                if (due.daysUntilOrder <= 0) "Order now" else "Order ${Calc.shortDate(due.orderDate, today)}"
-            },
-            warnings = warnings,
-            onWarning = onWarning,
-        )
-        Box(
-            Modifier.fillMaxWidth().height(104.dp).padding(horizontal = 12.dp),
-            contentAlignment = Alignment.Center,
-        ) {
+        Box(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp).height(104.dp)) {
+            val orderText = estimate?.takeIf { it.daysUntilOrder <= settings.headsUpDays }?.let { due ->
+                // Left out even across New Year: the label is small, and the date is at most the heads-up days away
+                if (due.daysUntilOrder <= 0) "Order now" else "Order ${Calc.shortDate(due.orderDate, due.orderDate)}"
+            }
+            val hasAlert = orderText != null || warnings.isNotEmpty()
             if (bitmap != null) {
                 Image(
                     bitmap = bitmap,
@@ -109,26 +105,28 @@ fun ItemCard(
                     item.name,
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
-                    maxLines = 3,
+                    maxLines = if (hasAlert) 2 else 3,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.Center).padding(top = if (hasAlert) 32.dp else 0.dp),
                 )
             }
+            if (hasAlert) AlertLabel(orderText, warnings, onWarning)
         }
-        Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)) {
-            DurationLabel(item)
-            Text(
-                (item.activeStart?.let { start -> "Since ${Calc.shortDate(start, today)}" } ?: "Not in use") +
-                    // Single-unit orders have nothing to count down
-                    if (item.quantity > 1) " · ${item.unitsLeft} left" else "",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                // The second line is only needed at large text sizes
-                maxLines = 2,
-            )
-        }
-        Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) {
-                estimate?.let { UnitLeftBar(Calc.fractionLeft(item, it, today)) }
+        Row(
+            Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                DurationLabel(item)
+                Text(
+                    (item.activeStart?.let { start -> "Since ${Calc.shortDate(start, today)}" } ?: "Not in use") +
+                        // Single-unit orders have nothing to count down; the no-break space keeps "2 left" on one line
+                        if (item.quantity > 1) " · ${item.unitsLeft}\u00A0left" else "",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    // The extra lines are only needed at large text sizes
+                    maxLines = 3,
+                )
             }
             IconButton(onClick = onHistory, modifier = Modifier.size(48.dp)) {
                 Icon(
@@ -139,37 +137,43 @@ fun ItemCard(
                 )
             }
         }
+        // Keeps its height without a bar so tiles line up
+        Box(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp).height(4.dp)) {
+            estimate?.let { UnitLeftBar(Calc.fractionLeft(item, it, today)) }
+        }
     }
 }
 
-/** Show what needs attention, keeping its height when there is nothing so tiles line up */
+/** Show what needs attention over the corner of the picture */
 @Composable
-private fun StatusLine(orderText: String?, warnings: List<String>, onWarning: (List<String>) -> Unit) {
+private fun AlertLabel(orderText: String?, warnings: List<String>, onWarning: (List<String>) -> Unit) {
     val hasWarning = warnings.isNotEmpty()
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(enabled = hasWarning) { onWarning(warnings) }
-            .heightIn(min = 36.dp)
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        if (hasWarning) {
-            Icon(
-                Icons.Filled.Warning,
-                contentDescription = "Subscription warning",
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.error,
+    // Taller than the label it shows, so the warning is easy to tap
+    Box(Modifier.clickable(enabled = hasWarning) { onWarning(warnings) }.heightIn(min = 48.dp).padding(4.dp)) {
+        Row(
+            Modifier
+                .clip(RoundedCornerShape(4.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            if (hasWarning) {
+                Icon(
+                    Icons.Filled.Warning,
+                    contentDescription = "Subscription warning",
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.error,
+                )
+            }
+            Text(
+                orderText ?: "Check schedule",
+                style = MaterialTheme.typography.labelMedium,
+                color = if (orderText != null) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
-        Text(
-            orderText ?: if (hasWarning) "Check schedule" else "",
-            style = MaterialTheme.typography.labelMedium,
-            color = if (orderText != null) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 
@@ -189,15 +193,20 @@ private fun UnitLeftBar(fraction: Float) {
     }
 }
 
-/** Show the real average, or the subscription frequency in gray for reference */
+/** Show the real average, or the subscription frequency in gray italics until there is one */
 @Composable
 private fun DurationLabel(item: Item) {
-    val average = Calc.averageDays(item)
+    val average = Calc.averageDays(item)?.let(Calc::roundedLabel)
+    val planned = Calc.frequency(item.subscription)?.label.takeIf { average == null }
     Text(
-        average?.let(Calc::roundedLabel) ?: Calc.frequency(item.subscription)?.label ?: "—",
+        average ?: planned ?: "—",
         style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
+        fontStyle = if (planned != null) FontStyle.Italic else null,
         color = if (average != null) MaterialTheme.colorScheme.onSurface
         else MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
+        // At large text sizes the number and its unit need a line each
+        maxLines = 2,
+        modifier = if (planned == null) Modifier
+        else Modifier.semantics { contentDescription = "$planned, from the subscription" },
     )
 }
