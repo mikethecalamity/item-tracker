@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.itemtracker.app.StoreTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-26T04:43:48.515Z" hostname="runnervmee2he" time="0.014">
+  <properties/>
+  <testcase name="fromJsonTestNotTrackerData()" classname="com.itemtracker.app.StoreTest" time="0.006"/>
+  <testcase name="fromJsonTestBlank()" classname="com.itemtracker.app.StoreTest" time="0.0"/>
+  <testcase name="mergeTestDeletedItemWins()" classname="com.itemtracker.app.StoreTest" time="0.001"/>
+  <testcase name="mergeTestKeepsItemsFromBothSides()" classname="com.itemtracker.app.StoreTest" time="0.0"/>
+  <testcase name="mergeTestNewerEntryAndDeleteWin()" classname="com.itemtracker.app.StoreTest" time="0.001"/>
+  <testcase name="toJsonTestRoundTrip()" classname="com.itemtracker.app.StoreTest" time="0.003"/>
+  <testcase name="fromJsonTestNotJson()" classname="com.itemtracker.app.StoreTest" time="0.0"/>
+  <testcase name="mergeTestNewerItemWins()" classname="com.itemtracker.app.StoreTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
