@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.itemtracker.app.CalcTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-26T04:40:00.303Z" hostname="runnervmee2he" time="0.047">
+  <properties/>
+  <testcase name="longDateTest()" classname="com.itemtracker.app.CalcTest" time="0.001"/>
+  <testcase name="&quot;2026-11-03&quot;, day &quot;8&quot; -&gt; &quot;2026-11-08&quot;" classname="com.itemtracker.app.CalcTest" time="0.004"/>
+  <testcase name="&quot;2026-11-03&quot;, day &quot;3&quot; -&gt; &quot;2026-11-03&quot;" classname="com.itemtracker.app.CalcTest" time="0.002"/>
+  <testcase name="&quot;2026-11-03&quot;, day &quot;1&quot; -&gt; &quot;2026-12-01&quot;" classname="com.itemtracker.app.CalcTest" time="0.002"/>
+  <testcase name="&quot;2027-02-10&quot;, day &quot;31&quot; -&gt; &quot;2027-02-28&quot;" classname="com.itemtracker.app.CalcTest" time="0.001"/>
+  <testcase name="sortedTest()" classname="com.itemtracker.app.CalcTest" time="0.002"/>
+  <testcase name="&quot;7.5&quot; &quot;lb&quot; -&gt; &quot;7.5 lb&quot;" classname="com.itemtracker.app.CalcTest" time="0.003"/>
+  <testcase name="&quot;5.0&quot; &quot;lb&quot; -&gt; &quot;5 lb&quot;" classname="com.itemtracker.app.CalcTest" time="0.0"/>
+  <testcase name="&quot;12&quot; &quot;fl oz&quot; -&gt; &quot;12 fl oz&quot;" classname="com.itemtracker.app.CalcTest" time="0.0"/>
+  <testcase name="&quot;3&quot; &quot;&quot; -&gt; &quot;3&quot;" classname="com.itemtracker.app.CalcTest" time="0.002"/>
+  <testcase name="&quot;3&quot; &quot;item&quot; -&gt; &quot;3 items&quot;" classname="com.itemtracker.app.CalcTest" time="0.003"/>
+  <testcase name="&quot;1&quot; &quot;item&quot; -&gt; &quot;1 item&quot;" classname="com.itemtracker.app.CalcTest" time="0.002"/>
+  <testcase name="shortDateTest()" classname="com.itemtracker.app.CalcTest" time="0.0"/>
+  <testcase name="shortDateTestOtherYear()" classname="com.itemtracker.app.CalcTest" time="0.001"/>
+  <testcase name="sortedTestTieUsesName()" classname="com.itemtracker.app.CalcTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

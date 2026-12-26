@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.itemtracker.app.CalcTest$Subscriptions" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-26T04:40:00.453Z" hostname="runnervmee2he" time="0.01">
+  <properties/>
+  <testcase name="nextDeliveryTestNoLastDelivery()" classname="com.itemtracker.app.CalcTest$Subscriptions" time="0.001"/>
+  <testcase name="warningsTestDeliveryTooEarly()" classname="com.itemtracker.app.CalcTest$Subscriptions" time="0.001"/>
+  <testcase name="frequencyTestUnknown()" classname="com.itemtracker.app.CalcTest$Subscriptions" time="0.001"/>
+  <testcase name="nextDeliveryTestDeliveredToday()" classname="com.itemtracker.app.CalcTest$Subscriptions" time="0.0"/>
+  <testcase name="warningsTestNoHistory()" classname="com.itemtracker.app.CalcTest$Subscriptions" time="0.0"/>
+  <testcase name="nextDeliveryTestRollsForward()" classname="com.itemtracker.app.CalcTest$Subscriptions" time="0.001"/>
+  <testcase name="estimateTestIgnoresSubscription()" classname="com.itemtracker.app.CalcTest$Subscriptions" time="0.0"/>
+  <testcase name="frequencyTest()" classname="com.itemtracker.app.CalcTest$Subscriptions" time="0.001"/>
+  <testcase name="warningsTestAllGood()" classname="com.itemtracker.app.CalcTest$Subscriptions" time="0.0"/>
+  <testcase name="warningsTestDeliveryTooLate()" classname="com.itemtracker.app.CalcTest$Subscriptions" time="0.0"/>
+  <testcase name="frequencyTestMatchesRoundedLabels()" classname="com.itemtracker.app.CalcTest$Subscriptions" time="0.001"/>
+  <testcase name="warningsTestFrequencyMismatch()" classname="com.itemtracker.app.CalcTest$Subscriptions" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
