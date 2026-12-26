@@ -9,6 +9,7 @@ What the numbers mean is in `docs/spec/`. These are the rules the code depends o
   Read `liveItems` and `liveHistory` to skip them.
 - **A new saved field** goes in `Model.kt` and in both `toJson` and `itemFromJson` in `Store.kt`, with a default for files that
   don't have it: older data must still load. Decide whether the CSV needs it too, and test the round trip.
+- **Save only through `Store.saveLocal`, and have it fetch the current data itself.** Saves overlap; it runs them one at a time.
 - **Never rename a saved key**, in JSON or `SettingsStore`: the old value would be lost. Heads-up days is still saved as `dueSoonDays`.
 - **Older CSV exports must still import.** Missing columns get defaults.
 - **No WorkManager, and no boot, wake-lock or foreground-service permissions.** Together with the in-app installer they made Play

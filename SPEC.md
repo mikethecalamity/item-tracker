@@ -11,7 +11,7 @@ One file per topic. Read the ones your work touches.
 | ---------------------------- | ---------------------------------------------------------------------------------- |
 | `docs/spec/tracking.md`      | Tiles, units and orders, sizes, averages, rounding, order dates, adding from Amazon |
 | `docs/spec/subscriptions.md` | Delivery dates, subscription warnings, the daily notification                      |
-| `docs/spec/data.md`          | Google Drive sync, CSV import and export, backups                                  |
+| `docs/spec/data.md`          | The data file, Google Drive sync, CSV import and export, backups                   |
 | `docs/spec/releases.md`      | Version numbers, signing, publishing, the in-app updater                           |
 
 A new decision goes in its topic's file, with who and when: "(Mike, Dec 24)". It goes here only if it applies everywhere.

@@ -39,10 +39,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val syncMutex = Mutex()
     private var syncDelayJob: Job? = null
 
-    private val mutableData = MutableStateFlow(Store.loadLocal(application))
     private val mutableSettings = MutableStateFlow(SettingsStore.load(application))
     private val mutableSyncStatus = MutableStateFlow<String?>(null)
     private val mutableMessage = MutableStateFlow<String?>(null)
+    private val mutableData = MutableStateFlow(
+        Store.loadLocal(application.filesDir) {
+            mutableMessage.value = "Your saved items couldn't be read. A copy of the file was kept on this phone."
+        },
+    )
     private val mutablePendingShare = MutableStateFlow<Amazon.Shared?>(null)
     private val mutableUpdateState = MutableStateFlow<UpdateState>(UpdateState.Idle)
     private val mutableLaunchUpdate = MutableStateFlow<Updater.Release?>(null)
@@ -403,7 +407,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val remote = Store.fromJson(Store.readUri(context, uri))
                     mutableData.update { current -> Store.merge(current, remote) }
                     val merged = mutableData.value
-                    Store.saveLocal(context, merged)
+                    Store.saveLocal(context.filesDir) { mutableData.value }
                     Store.writeUri(context, uri, Store.toJson(merged))
                     mutableSyncStatus.value = "Synced " + LocalTime.now().format(SYNC_TIME_FORMAT)
                 }
@@ -518,8 +522,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun mutate(change: (AppData) -> AppData) {
         mutableData.update(change)
-        val snapshot = mutableData.value
-        viewModelScope.launch(Dispatchers.IO) { Store.saveLocal(context, snapshot) }
+        viewModelScope.launch(Dispatchers.IO) { Store.saveLocal(context.filesDir) { mutableData.value } }
         scheduleSync()
     }
 

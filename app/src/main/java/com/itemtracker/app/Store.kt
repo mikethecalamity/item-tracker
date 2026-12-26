@@ -83,18 +83,26 @@ object Store {
     }
 
     /**
-     * Load the data saved on this phone
+     * Load the data saved on this phone, keeping a copy of a file that cannot be read before a save replaces it
      *
-     * @param context the [Context] to use
+     * @param directory the app's files directory
+     * @param onUnreadable called when the file could not be read
      * @return the data, empty when nothing was saved or the file is unreadable
      */
-    fun loadLocal(context: Context): AppData {
-        val file = File(context.filesDir, DATA_FILE)
+    @Synchronized
+    fun loadLocal(directory: File, onUnreadable: () -> Unit = {}): AppData {
+        val file = File(directory, DATA_FILE)
         if (!file.exists()) return AppData()
         return try {
-            fromJson(file.readText())
+            val text = file.readText()
+            require(text.isNotBlank()) { "The data file is blank" }
+            fromJson(text)
         }
         catch (e: IllegalArgumentException) {
+            // Named by the file's own date, so loading it again replaces the same copy. If copying fails, let the app
+            // stop: carrying on empty would save over the only file
+            file.copyTo(File(directory, "unreadable-${file.lastModified()}.json"), overwrite = true)
+            onUnreadable()
             AppData()
         }
     }
@@ -102,13 +110,16 @@ object Store {
     /**
      * Save the data on this phone, writing to a temporary file first so a crash cannot leave half a file
      *
-     * @param context the [Context] to use
-     * @param data the [AppData] to save
+     * Saves run one at a time, because two at once would garble the temporary file they share.
+     *
+     * @param directory the app's files directory
+     * @param latest gets the [AppData] when this save's turn comes, so a slow save cannot put back older data
      */
-    fun saveLocal(context: Context, data: AppData) {
-        val file = File(context.filesDir, DATA_FILE)
-        val temporaryFile = File(context.filesDir, "$DATA_FILE.tmp")
-        temporaryFile.writeText(toJson(data))
+    @Synchronized
+    fun saveLocal(directory: File, latest: () -> AppData) {
+        val file = File(directory, DATA_FILE)
+        val temporaryFile = File(directory, "$DATA_FILE.tmp")
+        temporaryFile.writeText(toJson(latest()))
         if (temporaryFile.renameTo(file)) return
         file.writeText(temporaryFile.readText())
         temporaryFile.delete()

@@ -1,9 +1,15 @@
 package com.itemtracker.app
 
+import java.io.File
 import java.time.LocalDate
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatExceptionOfType
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 private const val ITEM_ID = "item-1"
 private const val ENTRY_ID = "entry-1"
@@ -52,6 +58,51 @@ internal class StoreTest {
     @Test
     fun fromJsonTestNotJson() {
         assertThatExceptionOfType(IllegalArgumentException::class.java).isThrownBy { Store.fromJson("hello") }
+    }
+
+    @Test
+    fun loadLocalTestReadsSavedData(@TempDir directory: File) {
+        val data = AppData(listOf(ITEM))
+        Store.saveLocal(directory) { data }
+        var unreadable = false
+
+        assertThat(Store.loadLocal(directory) { unreadable = true }).isEqualTo(data)
+
+        assertThat(unreadable).isFalse()
+        assertThat(directory.list()).containsExactly("data.json")
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["""{"items":[{"id":"item-1","na""", ""])
+    fun loadLocalTestKeepsUnreadableFile(damaged: String, @TempDir directory: File) {
+        File(directory, "data.json").writeText(damaged)
+        var unreadable = false
+
+        assertThat(Store.loadLocal(directory) { unreadable = true }).isEqualTo(AppData())
+        Store.loadLocal(directory)
+        Store.saveLocal(directory) { AppData(listOf(ITEM)) }
+
+        assertThat(unreadable).isTrue()
+        assertThat(directory.listFiles()!!.filter { file -> file.name.startsWith("unreadable-") })
+            .singleElement().returns(damaged, File::readText)
+        assertThat(Store.loadLocal(directory).items).containsExactly(ITEM)
+    }
+
+    @Test
+    fun saveLocalTestSavesAtTheSameTimeKeepTheLatest(@TempDir directory: File) {
+        val latest = AtomicInteger()
+        val threads = (1..8).map {
+            thread {
+                repeat(50) {
+                    latest.incrementAndGet()
+                    Store.saveLocal(directory) { AppData(List(20) { ITEM.copy(quantity = latest.get()) }) }
+                }
+            }
+        }
+        threads.forEach(Thread::join)
+
+        assertThat(Store.loadLocal(directory).items).hasSize(20)
+            .allSatisfy { item -> assertThat(item.quantity).isEqualTo(400) }
     }
 
     @Test

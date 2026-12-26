@@ -101,7 +101,7 @@ object Reminders {
     class SummaryReceiver : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             val settings = SettingsStore.load(context)
-            post(context, Alerts.forToday(Store.loadLocal(context).items, settings))
+            post(context, Alerts.forToday(Store.loadLocal(context.filesDir).items, settings))
         }
     }
 }
