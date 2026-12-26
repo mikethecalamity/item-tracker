@@ -153,7 +153,9 @@ fun HistoryScreen(viewModel: MainViewModel, itemId: String, onBack: () -> Unit) 
             item {
                 Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("History", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { addEntry = true }) { Text("Add past use") }
+                    TextButton(onClick = { addEntry = true }, contentPadding = PaddingValues(0.dp)) {
+                        Text("Add past use")
+                    }
                 }
                 if (item.liveHistory.isNotEmpty()) {
                     Text(
@@ -402,7 +404,8 @@ private fun SwipeEntryRow(entry: UsageEntry, item: Item, onClick: () -> Unit, on
             Column(Modifier.weight(1f)) {
                 Text("${Calc.longDate(entry.start)} → ${Calc.longDate(entry.end)}")
                 Text(
-                    "$days days" + (entry.size?.let { amount -> " · " + Calc.sizeLabel(amount, item.sizeUnit) } ?: ""),
+                    Calc.daysLabel(days) +
+                        (entry.size?.let { amount -> " · " + Calc.sizeLabel(amount, item.sizeUnit) } ?: ""),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -454,7 +457,7 @@ private fun EditDetailsDialog(
                 )
                 PictureRow(viewModel, image, onChange = { image = it }, onError = { imageStatus = it })
                 if (link.isNotBlank()) {
-                    TextButton(enabled = !imageBusy, onClick = {
+                    TextButton(enabled = !imageBusy, contentPadding = PaddingValues(0.dp), onClick = {
                         imageBusy = true
                         imageStatus = null
                         scope.launch {
@@ -492,7 +495,9 @@ private fun EditDetailsDialog(
                     }
                 }
                 if (lastDelivery != null) {
-                    TextButton(onClick = { lastDelivery = null }) { Text("Clear last delivery") }
+                    TextButton(onClick = { lastDelivery = null }, contentPadding = PaddingValues(0.dp)) {
+                        Text("Clear last delivery")
+                    }
                 }
             }
         },
@@ -669,8 +674,8 @@ private fun EntryDialog(
                 val days = Calc.daysBetween(start, end)
                 val datesValid = !end.isBefore(start)
                 Text(
-                    if (datesValid) "$days days → ${Calc.roundedLabel(days.toDouble())}"
-                    else "End date is before the start date.",
+                    if (datesValid) "${Calc.daysLabel(days)} → ${Calc.roundedLabel(days.toDouble())}"
+                    else "End date is before the start date",
                     color = if (datesValid) MaterialTheme.colorScheme.onSurfaceVariant
                     else MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,

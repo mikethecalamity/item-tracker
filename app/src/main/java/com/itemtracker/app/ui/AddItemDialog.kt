@@ -7,6 +7,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -170,7 +171,11 @@ fun PictureRow(viewModel: MainViewModel, image: String?, onChange: (String?) -> 
             OutlinedButton(onClick = {
                 picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             }) { Text(if (bitmap == null) "Choose picture" else "Change picture") }
-            if (bitmap != null) TextButton(onClick = { onChange(null) }) { Text("Remove picture") }
+            if (bitmap != null) {
+                TextButton(onClick = { onChange(null) }, contentPadding = PaddingValues(0.dp)) {
+                    Text("Remove picture")
+                }
+            }
         }
     }
 }

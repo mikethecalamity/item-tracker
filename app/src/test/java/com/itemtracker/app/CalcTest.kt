@@ -24,6 +24,12 @@ internal class CalcTest {
         fun daysBetweenTestSameDay() {
             assertThat(Calc.daysBetween(TODAY, TODAY)).isEqualTo(1)
         }
+
+        @ParameterizedTest
+        @CsvSource("1, 1 day", "2, 2 days")
+        fun daysLabelTest(days: Long, expected: String) {
+            assertThat(Calc.daysLabel(days)).isEqualTo(expected)
+        }
     }
 
     @Nested

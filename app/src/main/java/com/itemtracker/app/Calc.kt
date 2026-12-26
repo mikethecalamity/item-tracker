@@ -128,6 +128,14 @@ object Calc {
     fun daysBetween(start: LocalDate, end: LocalDate): Long = max(1L, ChronoUnit.DAYS.between(start, end))
 
     /**
+     * Label a number of days
+     *
+     * @param days the days
+     * @return the label, such as "1 day" or "12 days"
+     */
+    fun daysLabel(days: Long): String = if (days == 1L) "1 day" else "$days days"
+
+    /**
      * Average the days per unit across the history of an item
      *
      * @param item the [Item] to use

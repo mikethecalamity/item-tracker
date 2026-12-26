@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -178,7 +179,7 @@ fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
-                    TextButton(onClick = {
+                    TextButton(contentPadding = PaddingValues(0.dp), onClick = {
                         context.startActivity(
                             Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS)
                                 .putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName),
@@ -216,7 +217,9 @@ fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                         Spacer(Modifier.width(8.dp))
                         OutlinedButton(onClick = { openSync.launch(arrayOf("*/*")) }) { Text("Change file") }
                     }
-                    TextButton(onClick = { confirmUnlink = true }) { Text("Stop syncing") }
+                    TextButton(onClick = { confirmUnlink = true }, contentPadding = PaddingValues(0.dp)) {
+                        Text("Stop syncing")
+                    }
                 }
             }
 
@@ -235,7 +238,9 @@ fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (viewModel.hasBackup()) {
-                    TextButton(onClick = { confirmRestore = true }) { Text("Undo the last import") }
+                    TextButton(onClick = { confirmRestore = true }, contentPadding = PaddingValues(0.dp)) {
+                        Text("Undo the last import")
+                    }
                 }
             }
 

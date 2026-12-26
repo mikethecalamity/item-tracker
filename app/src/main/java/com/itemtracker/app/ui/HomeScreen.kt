@@ -1,7 +1,6 @@
 package com.itemtracker.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -110,12 +109,16 @@ fun HomeScreen(viewModel: MainViewModel, onOpenHistory: (String) -> Unit, onOpen
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         if (sortedItems.isEmpty()) {
-            Box(Modifier.fillMaxSize().padding(padding).padding(32.dp), contentAlignment = Alignment.Center) {
+            Column(
+                Modifier.fillMaxSize().padding(padding).padding(32.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text("No items yet", style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "No items yet.\n\nTap + to add one, or use Share → Subscription Tracker " +
-                        "on a product in the Amazon app.",
+                    "Tap + to add one, or use Share → Subscription Tracker on a product in the Amazon app",
                     textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -124,7 +127,7 @@ fun HomeScreen(viewModel: MainViewModel, onOpenHistory: (String) -> Unit, onOpen
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 150.dp),
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 100.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -154,7 +157,7 @@ fun HomeScreen(viewModel: MainViewModel, onOpenHistory: (String) -> Unit, onOpen
         val days = Calc.daysBetween(start, LocalDate.now())
         ConfirmDialog(
             title = "Stop ${item.name}?",
-            text = "Ran out today?\n\nIn use since ${Calc.longDate(start)}: $days day${if (days == 1L) "" else "s"} " +
+            text = "Ran out today?\n\nIn use since ${Calc.longDate(start)}: ${Calc.daysLabel(days)} " +
                 "(${Calc.roundedLabel(days.toDouble())}). This will be added to the average.",
             confirmLabel = "Stop",
             onDismiss = { toStop = null },
